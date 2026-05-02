@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>詞語翻牌消消樂 - 雙人對戰</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card-back: #2c3e50;
+            --card-back-pattern: #34495e;
+            --chinese-card: #fff3e0;
+            --chinese-border: #e67e22;
+            --chinese-text: #c0392b;
+            --english-card: #e8f4fd;
+            --english-border: #2980b9;
+            --english-text: #1a5276;
+            --player1-color: #3498db;
+            --player1-light: #d6eaf8;
+            --player2-color: #e74c3c;
+            --player2-light: #fadbd8;
+            --matched-bg: #d5f5e3;
+            --matched-border: #27ae60;
+            --golden: #f39c12;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.18);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #e8ecf1 0%, #dce3ea 30%, #eef1f5 60%, #e4e9f0 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -30%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(ellipse, rgba(52, 152, 219, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg1 20s ease-in-out infinite;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -40%;
+            right: -25%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(ellipse, rgba(231, 76, 60, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg2 25s ease-in-out infinite;
+        }
+        @keyframes floatBg1 {
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+            33% {
+                transform: translate(40px, -30px);
+            }
+            66% {
+                transform: translate(-20px, 20px);
+            }
+        }
+        @keyframes floatBg2 {
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+            50% {
+                transform: translate(-50px, -40px);
+            }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 850px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.6);
+            padding: 28px 24px 24px;
+            transition: all var(--transition);
+        }
+
+        .game-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .game-title h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        .game-title .subtitle {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #fefefe, #f9fafb);
+            border-radius: var(--radius);
+            padding: 22px;
+            border: 2px dashed #dce3ea;
+            transition: all var(--transition);
+        }
+        .input-section:hover {
+            border-color: #bcc7d4;
+        }
+        .input-section label {
+            display: block;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .input-section .hint {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .input-section textarea {
+            width: 100%;
+            height: 150px;
+            border: 2px solid #e0e6ed;
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            font-family: 'SF Mono', 'Consolas', 'PingFang TC', 'Microsoft JhengHei', monospace;
+            resize: vertical;
+            transition: all var(--transition);
+            background: #fdfdfd;
+            color: #2c3e50;
+            line-height: 1.7;
+            letter-spacing: 0.3px;
+        }
+        .input-section textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+            background: #fff;
+        }
+        .input-section .example {
+            font-size: 0.75rem;
+            color: #a0aeb8;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.35);
+            font-size: 1.05rem;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 6px 24px rgba(52, 152, 219, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #fff;
+            color: #555;
+            border: 2px solid #dce3ea;
+        }
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: #bcc7d4;
+        }
+        .btn-danger {
+            background: #fff;
+            color: #e74c3c;
+            border: 2px solid #f5c6cb;
+        }
+        .btn-danger:hover {
+            background: #fef5f5;
+            border-color: #e74c3c;
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            font-weight: 600;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-6px);
+            }
+            50% {
+                transform: translateX(6px);
+            }
+            75% {
+                transform: translateX(-4px);
+            }
+        }
+
+        .game-section {
+            display: none;
+        }
+        .game-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 16px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .player-score-box {
+            flex: 1;
+            min-width: 140px;
+            padding: 16px 18px;
+            border-radius: var(--radius);
+            text-align: center;
+            transition: all var(--transition);
+            position: relative;
+            border: 3px solid transparent;
+        }
+        .player-score-box.player1 {
+            background: var(--player1-light);
+            border-color: #d6eaf8;
+        }
+        .player-score-box.player2 {
+            background: var(--player2-light);
+            border-color: #fadbd8;
+        }
+        .player-score-box.active-player {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            z-index: 2;
+        }
+        .player-score-box.player1.active-player {
+            border-color: var(--player1-color);
+            box-shadow: 0 8px 28px rgba(52, 152, 219, 0.3);
+            animation: pulseBlue 1.8s ease-in-out infinite;
+        }
+        .player-score-box.player2.active-player {
+            border-color: var(--player2-color);
+            box-shadow: 0 8px 28px rgba(231, 76, 60, 0.3);
+            animation: pulseRed 1.8s ease-in-out infinite;
+        }
+        @keyframes pulseBlue {
+            0%,
+            100% {
+                box-shadow: 0 8px 28px rgba(52, 152, 219, 0.3);
+            }
+            50% {
+                box-shadow: 0 8px 40px rgba(52, 152, 219, 0.55);
+            }
+        }
+        @keyframes pulseRed {
+            0%,
+            100% {
+                box-shadow: 0 8px 28px rgba(231, 76, 60, 0.3);
+            }
+            50% {
+                box-shadow: 0 8px 40px rgba(231, 76, 60, 0.55);
+            }
+        }
+        .player-score-box .player-name {
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .player-score-box.player1 .player-name {
+            color: #2471a3;
+        }
+        .player-score-box.player2 .player-name {
+            color: #c0392b;
+        }
+        .player-score-box .player-score {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+        .player-score-box.player1 .player-score {
+            color: #2c3e50;
+        }
+        .player-score-box.player2 .player-score {
+            color: #2c3e50;
+        }
+        .score-pop {
+            animation: scorePop 0.5s ease;
+        }
+        @keyframes scorePop {
+            0% {
+                transform: scale(1);
+            }
+            40% {
+                transform: scale(1.35);
+                color: #f39c12;
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .combo-display {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-height: 28px;
+            line-height: 28px;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin-bottom: 4px;
+        }
+        .combo-display.combo-active {
+            color: #f39c12;
+            animation: comboGlow 0.6s ease infinite alternate;
+        }
+        @keyframes comboGlow {
+            from {
+                text-shadow: 0 0 8px rgba(243, 156, 18, 0.4);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(243, 156, 18, 0.9);
+            }
+        }
+
+        .cards-grid {
+            display: grid;
+            gap: 12px;
+            justify-content: center;
+            padding: 8px 0;
+            perspective: 1000px;
+        }
+        /* 動態設定列數，形成方陣 */
+        .cards-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .cards-grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .cards-grid.cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        .cards-grid.cols-5 {
+            grid-template-columns: repeat(5, 1fr);
+        }
+        .cards-grid.cols-6 {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        .card-wrapper {
+            perspective: 800px;
+            cursor: pointer;
+            aspect-ratio: 1.3 / 1;
+            min-width: 70px;
+            max-width: 150px;
+        }
+        .card-wrapper.matched {
+            pointer-events: none;
+        }
+        .card-wrapper.matched .card-inner {
+            box-shadow: 0 0 0 4px var(--matched-border), 0 4px 8px rgba(39, 174, 96, 0.25);
+            opacity: 0.7;
+            transform: scale(0.92);
+            filter: grayscale(15%);
+        }
+        .card-wrapper.matched .card-front {
+            background: var(--matched-bg) !important;
+        }
+        .card-wrapper.matched::after {
+            content: '✓';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 28px;
+            height: 28px;
+            background: #27ae60;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.4);
+            pointer-events: none;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            will-change: transform;
+        }
+        .card-wrapper.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            overflow: hidden;
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+            border: 3px solid #3d566e;
+            color: #fff;
+            font-size: 1.6rem;
+            z-index: 2;
+            transform: rotateY(0deg);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+        .card-back::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border-radius: 4px;
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            pointer-events: none;
+        }
+        .card-back .back-icon {
+            font-size: 2.2rem;
+            opacity: 0.9;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card-front.chinese {
+            background: linear-gradient(145deg, #fff8f0, #fff3e0);
+            border: 3px solid var(--chinese-border);
+            color: var(--chinese-text);
+            transform: rotateY(180deg);
+            font-size: 1.15rem;
+        }
+        .card-front.chinese::before {
+            content: '中文';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: #e67e22;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .card-front.chinese .card-text {
+            margin-top: 6px;
+            font-size: 1.2rem;
+            line-height: 1.3;
+        }
+
+        .card-front.english {
+            background: linear-gradient(145deg, #f5faff, #e8f4fd);
+            border: 3px solid var(--english-border);
+            color: var(--english-text);
+            transform: rotateY(180deg);
+            font-size: 1rem;
+        }
+        .card-front.english::before {
+            content: 'English';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.5rem;
+            font-weight: 600;
+            color: #2980b9;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .card-front.english .card-text {
+            margin-top: 6px;
+            font-size: 1rem;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .card-wrapper:not(.flipped):not(.matched):hover .card-inner {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(-3px);
+        }
+        .card-wrapper:not(.flipped):not(.matched):active .card-inner {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+
+        .card-wrapper.no-click {
+            pointer-events: none;
+        }
+
+        .game-info-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            letter-spacing: 0.5px;
+        }
+        .game-info-bar .info-item {
+            background: #f8f9fa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .game-info-bar .remaining-pairs {
+            color: #8e44ad;
+            font-weight: 700;
+        }
+
+        .turn-indicator {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 6px 0 10px;
+            letter-spacing: 1px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            display: inline-block;
+            transition: all 0.4s ease;
+        }
+        .turn-indicator.player1-turn {
+            background: var(--player1-light);
+            color: #2471a3;
+        }
+        .turn-indicator.player2-turn {
+            background: var(--player2-light);
+            color: #c0392b;
+        }
+        .turn-indicator-wrapper {
+            text-align: center;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-dialog {
+            background: #fff;
+            border-radius: 20px;
+            padding: 32px 28px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            max-width: 440px;
+            width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .modal-dialog .winner-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: bounce 0.6s ease infinite alternate;
+        }
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-16px);
+            }
+        }
+        .modal-dialog h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .modal-dialog .result-scores {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        .modal-dialog .result-player {
+            text-align: center;
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            min-width: 100px;
+        }
+        .modal-dialog .result-player.p1 {
+            background: var(--player1-light);
+        }
+        .modal-dialog .result-player.p2 {
+            background: var(--player2-light);
+        }
+        .modal-dialog .result-player .rp-score {
+            font-size: 2.5rem;
+            font-weight: 900;
+        }
+        .modal-dialog .result-player .rp-name {
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        .modal-dialog .winner-badge {
+            display: inline-block;
+            background: #f39c12;
+            color: #fff;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-top: 4px;
+            animation: glowBadge 1s ease infinite alternate;
+        }
+        @keyframes glowBadge {
+            from {
+                box-shadow: 0 0 8px rgba(243, 156, 18, 0.5);
+            }
+            to {
+                box-shadow: 0 0 22px rgba(243, 156, 18, 0.9);
+            }
+        }
+        .modal-dialog .btn {
+            margin-top: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .main-container {
+                padding: 16px 10px 14px;
+                border-radius: 18px;
+            }
+            .game-title h1 {
+                font-size: 1.4rem;
+            }
+            .cards-grid {
+                gap: 7px;
+            }
+            .cards-grid.cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .cards-grid.cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .cards-grid.cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .cards-grid.cols-5 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .cards-grid.cols-6 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .card-wrapper {
+                min-width: 55px;
+                max-width: 90px;
+                aspect-ratio: 1.2 / 1;
+            }
+            .card-back .back-icon {
+                font-size: 1.4rem;
+            }
+            .card-front.chinese .card-text {
+                font-size: 0.85rem;
+            }
+            .card-front.english .card-text {
+                font-size: 0.75rem;
+            }
+            .card-front.chinese::before,
+            .card-front.english::before {
+                font-size: 0.45rem;
+                top: 3px;
+            }
+            .player-score-box .player-score {
+                font-size: 2rem;
+            }
+            .player-score-box {
+                padding: 10px 12px;
+                min-width: 100px;
+            }
+            .score-panel {
+                gap: 8px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+            .input-section textarea {
+                height: 110px;
+                font-size: 0.85rem;
+            }
+            .card-wrapper.matched::after {
+                width: 22px;
+                height: 22px;
+                font-size: 0.65rem;
+                top: -6px;
+                right: -6px;
+            }
+        }
+        @media (max-width: 380px) {
+            .cards-grid.cols-2,
+            .cards-grid.cols-3,
+            .cards-grid.cols-4,
+            .cards-grid.cols-5,
+            .cards-grid.cols-6 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .card-wrapper {
+                min-width: 50px;
+                max-width: 80px;
+                aspect-ratio: 1.15 / 1;
+            }
+            .card-front.chinese .card-text {
+                font-size: 0.7rem;
+            }
+            .card-front.english .card-text {
+                font-size: 0.65rem;
+            }
+            .card-back .back-icon {
+                font-size: 1.1rem;
+            }
+            .player-score-box .player-score {
+                font-size: 1.6rem;
+            }
+            .player-score-box .player-name {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container" id="mainContainer">
+        <div class="game-title">
+            <h1>🃏 詞語翻牌消消樂</h1>
+            <div class="subtitle">中英文配對 ‧ 雙人對戰</div>
+        </div>
+
+        <div class="input-section" id="inputSection">
+            <label for="wordInput">📝 老師請輸入詞語庫（使用空格分隔）</label>
+            <div class="hint">
+                每行輸入一組中英文配對，<strong>僅使用空格</strong>分隔中文與英文。<br>
+                範例格式：<code>蘋果 apple</code> 或 <code>香蕉 banana</code>
+            </div>
+            <textarea id="wordInput" placeholder="請在此貼上詞語配對，每行一組（中文 英文）：
+                蘋果 apple
+                香蕉 banana
+                貓 cat
+                狗 dog
+                書 book
+                太陽 sun
+                月亮 moon
+                星星 star"></textarea>
+            <div class="example">💡 建議輸入 4~12 組詞語以獲得最佳遊戲體驗（最少需要 2 組）</div>
+            <div class="error-msg" id="errorMsg"></div>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="btnStart" onclick="startGame()">🎮 開始遊戲</button>
+                <button class="btn btn-secondary" id="btnLoadExample" onclick="loadExample()">📋 載入範例</button>
+                <button class="btn btn-secondary" id="btnClear" onclick="clearInput()">🗑️ 清空</button>
+            </div>
+        </div>
+
+        <div class="game-section" id="gameSection">
+            <div class="score-panel">
+                <div class="player-score-box player1 active-player" id="player1Box">
+                    <div class="player-name">🔵 玩家 1</div>
+                    <div class="player-score" id="player1Score">0</div>
+                </div>
+                <div style="display:flex;align-items:center;font-weight:900;font-size:1.3rem;color:#bcc7d4;">VS</div>
+                <div class="player-score-box player2" id="player2Box">
+                    <div class="player-name">🔴 玩家 2</div>
+                    <div class="player-score" id="player2Score">0</div>
+                </div>
+            </div>
+
+            <div class="turn-indicator-wrapper">
+                <span class="turn-indicator player1-turn" id="turnIndicator">🔵 輪到 玩家 1</span>
+            </div>
+
+            <div class="combo-display" id="comboDisplay"></div>
+
+            <div class="game-info-bar">
+                <span class="info-item remaining-pairs">剩餘配對：<strong id="remainingPairs">0</strong></span>
+                <span class="info-item">總卡片：<strong id="totalCards">0</strong></span>
+            </div>
+
+            <div class="cards-grid cols-4" id="cardsGrid"></div>
+
+            <div style="text-align:center;margin-top:16px;">
+                <button class="btn btn-danger" onclick="resetGame()">🔄 重新設定詞語庫</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" style="display:none;">
+        <div class="modal-dialog" id="modalDialog">
+            <div class="winner-icon" id="winnerIcon">🏆</div>
+            <h2 id="winnerTitle">遊戲結束！</h2>
+            <div class="result-scores">
+                <div class="result-player p1">
+                    <div class="rp-name">🔵 玩家 1</div>
+                    <div class="rp-score" id="modalP1Score">0</div>
+                    <div class="winner-badge" id="badgeP1" style="display:none;">🥇 優勝</div>
+                </div>
+                <div class="result-player p2">
+                    <div class="rp-name">🔴 玩家 2</div>
+                    <div class="rp-score" id="modalP2Score">0</div>
+                    <div class="winner-badge" id="badgeP2" style="display:none;">🥇 優勝</div>
+                </div>
+            </div>
+            <p id="winnerDetail" style="color:#7f8c8d;margin:6px 0;"></p>
+            <button class="btn btn-primary" onclick="closeModalAndReset()">🔄 重新設定詞語庫</button>
+            <button class="btn btn-secondary" onclick="closeModalAndReplay()" style="margin-left:8px;">🔁 使用相同詞語再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            cards: [],
+            pairs: [],
+            currentPlayer: 1,
+            player1Score: 0,
+            player2Score: 0,
+            combo: 0,
+            firstCardId: null,
+            isProcessing: false,
+            totalPairs: 0,
+            matchedPairs: 0,
+            gameOver: false,
+        };
+
+        function loadExample() {
+            const exampleText = `蘋果 apple
+        香蕉 banana
+        貓 cat
+        狗 dog
+        書 book
+        太陽 sun
+        月亮 moon
+        星星 star`;
+            document.getElementById('wordInput').value = exampleText;
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        function clearInput() {
+            document.getElementById('wordInput').value = '';
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        // 解析輸入：僅以空格分隔，每一行格式為「中文 英文」
+        function parseWordPairs(inputText) {
+            const lines = inputText.split('\n').filter(line => line.trim() !== '');
+            const pairs = [];
+            const seenChinese = new Set();
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                // 按第一個空格分割為中文與英文
+                const spaceIndex = trimmed.indexOf(' ');
+                if (spaceIndex === -1) continue; // 沒有空格則跳過
+                const chinese = trimmed.substring(0, spaceIndex).trim();
+                const english = trimmed.substring(spaceIndex + 1).trim();
+                if (chinese && english && !seenChinese.has(chinese)) {
+                    pairs.push({ chinese, english });
+                    seenChinese.add(chinese);
+                }
+            }
+            return pairs;
+        }
+
+        function startGame() {
+            const inputText = document.getElementById('wordInput').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!inputText) {
+                errorMsg.textContent = '⚠️ 請先輸入詞語配對！';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const pairs = parseWordPairs(inputText);
+
+            if (pairs.length < 2) {
+                errorMsg.textContent = '⚠️ 至少需要 2 組詞語配對才能開始遊戲！請使用空格分隔中文與英文。';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (pairs.length > 20) {
+                errorMsg.textContent = '⚠️ 最多支援 20 組詞語配對（40張卡片），請減少詞語數量。';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+            setupGame(pairs);
+        }
+
+        function setupGame(pairs) {
+            gameState.pairs = [...pairs];
+            gameState.totalPairs = pairs.length;
+            gameState.matchedPairs = 0;
+            gameState.currentPlayer = 1;
+            gameState.player1Score = 0;
+            gameState.player2Score = 0;
+            gameState.combo = 0;
+            gameState.firstCardId = null;
+            gameState.isProcessing = false;
+            gameState.gameOver = false;
+
+            const cards = [];
+            pairs.forEach((pair, index) => {
+                cards.push({
+                    id: `c_${index}`,
+                    type: 'chinese',
+                    text: pair.chinese,
+                    pairId: index,
+                    status: 'hidden',
+                });
+                cards.push({
+                    id: `e_${index}`,
+                    type: 'english',
+                    text: pair.english,
+                    pairId: index,
+                    status: 'hidden',
+                });
+            });
+
+            // Fisher-Yates 洗牌
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+
+            gameState.cards = cards;
+            updateScoreDisplay();
+            updateTurnIndicator();
+            updateComboDisplay();
+            updateGameInfo();
+            renderCards();
+            switchToGameView();
+        }
+
+        function switchToGameView() {
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('gameSection').classList.add('active');
+            document.getElementById('gameSection').style.display = 'block';
+        }
+
+        function switchToInputView() {
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('gameSection').classList.remove('active');
+            document.getElementById('gameSection').style.display = 'none';
+        }
+
+        // 計算方陣列數：採用最接近平方根的整數，使網格盡可能為正方形
+        function getGridCols(totalCards) {
+            const cols = Math.ceil(Math.sqrt(totalCards));
+            // 限制最大列數，避免卡片過小
+            if (window.innerWidth <= 380) return Math.min(cols, 2);
+            if (window.innerWidth <= 640) return Math.min(cols, 4);
+            return Math.min(cols, 6);
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+
+            const totalCards = gameState.cards.length;
+            const cols = getGridCols(totalCards);
+
+            grid.className = 'cards-grid';
+            grid.classList.add(`cols-${cols}`);
+
+            gameState.cards.forEach(card => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'card-wrapper';
+                wrapper.setAttribute('data-card-id', card.id);
+                if (card.status === 'matched') {
+                    wrapper.classList.add('matched');
+                }
+                if (card.status === 'revealed') {
+                    wrapper.classList.add('flipped');
+                }
+
+                const inner = document.createElement('div');
+                inner.className = 'card-inner';
+
+                const back = document.createElement('div');
+                back.className = 'card-face card-back';
+                const backIcon = document.createElement('span');
+                backIcon.className = 'back-icon';
+                backIcon.textContent = '❓';
+                back.appendChild(backIcon);
+
+                const front = document.createElement('div');
+                front.className = `card-face card-front ${card.type}`;
+                const cardText = document.createElement('span');
+                cardText.className = 'card-text';
+                cardText.textContent = card.text;
+                front.appendChild(cardText);
+
+                inner.appendChild(back);
+                inner.appendChild(front);
+                wrapper.appendChild(inner);
+
+                wrapper.addEventListener('click', () => onCardClick(card.id, wrapper));
+                grid.appendChild(wrapper);
+            });
+
+            document.getElementById('totalCards').textContent = gameState.cards.length;
+            document.getElementById('remainingPairs').textContent =
+                gameState.totalPairs - gameState.matchedPairs;
+        }
+
+        function updateCardUI(cardId) {
+            const wrapper = document.querySelector(`[data-card-id="${cardId}"]`);
+            if (!wrapper) return;
+            const card = gameState.cards.find(c => c.id === cardId);
+            if (!card) return;
+
+            wrapper.classList.remove('flipped', 'matched', 'no-click');
+
+            if (card.status === 'matched') {
+                wrapper.classList.add('matched', 'flipped');
+                wrapper.style.pointerEvents = 'none';
+            } else if (card.status === 'revealed') {
+                wrapper.classList.add('flipped');
+            }
+        }
+
+        function onCardClick(cardId, wrapperElement) {
+            if (gameState.isProcessing) return;
+            if (gameState.gameOver) return;
+
+            const card = gameState.cards.find(c => c.id === cardId);
+            if (!card) return;
+            if (card.status === 'matched') return;
+            if (card.status === 'revealed') return;
+            if (cardId === gameState.firstCardId) return;
+
+            card.status = 'revealed';
+            updateCardUI(cardId);
+            playClickFeedback(wrapperElement);
+
+            if (gameState.firstCardId === null) {
+                gameState.firstCardId = cardId;
+            } else {
+                gameState.isProcessing = true;
+                const firstCard = gameState.cards.find(c => c.id === gameState.firstCardId);
+                const secondCard = card;
+
+                const isMatch =
+                    firstCard.type !== secondCard.type &&
+                    firstCard.pairId === secondCard.pairId;
+
+                if (isMatch) {
+                    setTimeout(() => handleMatchSuccess(firstCard, secondCard), 350);
+                } else {
+                    setTimeout(() => handleMatchFailure(firstCard, secondCard), 900);
+                }
+            }
+        }
+
+        function playClickFeedback(wrapper) {
+            const inner = wrapper.querySelector('.card-inner');
+            if (inner) {
+                inner.style.transition = 'transform 0.15s ease';
+                inner.style.transform = 'scale(0.93)';
+                setTimeout(() => {
+                    inner.style.transform = '';
+                    inner.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+                }, 150);
+            }
+        }
+
+        function handleMatchSuccess(firstCard, secondCard) {
+            firstCard.status = 'matched';
+            secondCard.status = 'matched';
+            updateCardUI(firstCard.id);
+            updateCardUI(secondCard.id);
+
+            gameState.combo += 1;
+            const pointsEarned = gameState.combo;
+
+            if (gameState.currentPlayer === 1) {
+                gameState.player1Score += pointsEarned;
+            } else {
+                gameState.player2Score += pointsEarned;
+            }
+
+            gameState.matchedPairs += 1;
+            updateScoreDisplay(pointsEarned);
+            updateComboDisplay();
+            updateGameInfo();
+
+            gameState.firstCardId = null;
+            gameState.isProcessing = false;
+
+            if (gameState.matchedPairs >= gameState.totalPairs) {
+                gameState.gameOver = true;
+                setTimeout(showGameOverModal, 600);
+            }
+        }
+
+        function handleMatchFailure(firstCard, secondCard) {
+            firstCard.status = 'hidden';
+            secondCard.status = 'hidden';
+            updateCardUI(firstCard.id);
+            updateCardUI(secondCard.id);
+
+            gameState.combo = 0;
+            updateComboDisplay();
+
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+            updateTurnIndicator();
+
+            gameState.firstCardId = null;
+            gameState.isProcessing = false;
+        }
+
+        function updateScoreDisplay(pointsJustEarned = null) {
+            const p1ScoreEl = document.getElementById('player1Score');
+            const p2ScoreEl = document.getElementById('player2Score');
+
+            p1ScoreEl.textContent = gameState.player1Score;
+            p2ScoreEl.textContent = gameState.player2Score;
+
+            if (pointsJustEarned !== null && pointsJustEarned > 0) {
+                const targetEl = gameState.currentPlayer === 1 ? p1ScoreEl : p2ScoreEl;
+                targetEl.classList.remove('score-pop');
+                void targetEl.offsetWidth;
+                targetEl.classList.add('score-pop');
+            }
+        }
+
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turnIndicator');
+            const p1Box = document.getElementById('player1Box');
+            const p2Box = document.getElementById('player2Box');
+
+            if (gameState.currentPlayer === 1) {
+                indicator.textContent = '🔵 輪到 玩家 1';
+                indicator.className = 'turn-indicator player1-turn';
+                p1Box.classList.add('active-player');
+                p2Box.classList.remove('active-player');
+            } else {
+                indicator.textContent = '🔴 輪到 玩家 2';
+                indicator.className = 'turn-indicator player2-turn';
+                p1Box.classList.remove('active-player');
+                p2Box.classList.add('active-player');
+            }
+        }
+
+        function updateComboDisplay() {
+            const comboEl = document.getElementById('comboDisplay');
+            if (gameState.combo >= 2) {
+                comboEl.textContent = `🔥 連擊 x${gameState.combo}！ 每次配對得 ${gameState.combo + 1} 分`;
+                comboEl.className = 'combo-display combo-active';
+            } else if (gameState.combo === 1) {
+                comboEl.textContent = '✨ 配對成功！繼續加油～';
+                comboEl.className = 'combo-display';
+            } else {
+                comboEl.textContent = '';
+                comboEl.className = 'combo-display';
+            }
+        }
+
+        function updateGameInfo() {
+            document.getElementById('remainingPairs').textContent =
+                gameState.totalPairs - gameState.matchedPairs;
+            document.getElementById('totalCards').textContent = gameState.cards.length;
+        }
+
+        function showGameOverModal() {
+            const overlay = document.getElementById('modalOverlay');
+            const p1Score = gameState.player1Score;
+            const p2Score = gameState.player2Score;
+
+            document.getElementById('modalP1Score').textContent = p1Score;
+            document.getElementById('modalP2Score').textContent = p2Score;
+
+            const badgeP1 = document.getElementById('badgeP1');
+            const badgeP2 = document.getElementById('badgeP2');
+            const winnerIcon = document.getElementById('winnerIcon');
+            const winnerTitle = document.getElementById('winnerTitle');
+            const winnerDetail = document.getElementById('winnerDetail');
+
+            badgeP1.style.display = 'none';
+            badgeP2.style.display = 'none';
+
+            if (p1Score > p2Score) {
+                winnerIcon.textContent = '🏆';
+                winnerTitle.textContent = '🎉 玩家 1 獲勝！';
+                winnerDetail.textContent = `玩家 1 以 ${p1Score} 分對 ${p2Score} 分贏得比賽！`;
+                badgeP1.style.display = 'inline-block';
+            } else if (p2Score > p1Score) {
+                winnerIcon.textContent = '🏆';
+                winnerTitle.textContent = '🎉 玩家 2 獲勝！';
+                winnerDetail.textContent = `玩家 2 以 ${p2Score} 分對 ${p1Score} 分贏得比賽！`;
+                badgeP2.style.display = 'inline-block';
+            } else {
+                winnerIcon.textContent = '🤝';
+                winnerTitle.textContent = '平手！';
+                winnerDetail.textContent = `雙方均獲得 ${p1Score} 分，勢均力敵！`;
+                badgeP1.style.display = 'inline-block';
+                badgeP2.style.display = 'inline-block';
+                badgeP1.textContent = '🤝 平手';
+                badgeP2.textContent = '🤝 平手';
+            }
+
+            overlay.style.display = 'flex';
+        }
+
+        function closeModalAndReset() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            resetGame();
+        }
+
+        function closeModalAndReplay() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            if (gameState.pairs.length >= 2) {
+                setupGame([...gameState.pairs]);
+            } else {
+                resetGame();
+            }
+        }
+
+        function resetGame() {
+            gameState.cards = [];
+            gameState.pairs = [];
+            gameState.currentPlayer = 1;
+            gameState.player1Score = 0;
+            gameState.player2Score = 0;
+            gameState.combo = 0;
+            gameState.firstCardId = null;
+            gameState.isProcessing = false;
+            gameState.totalPairs = 0;
+            gameState.matchedPairs = 0;
+            gameState.gameOver = false;
+
+            document.getElementById('player1Score').textContent = '0';
+            document.getElementById('player2Score').textContent = '0';
+            document.getElementById('comboDisplay').textContent = '';
+            document.getElementById('comboDisplay').className = 'combo-display';
+            document.getElementById('cardsGrid').innerHTML = '';
+            document.getElementById('modalOverlay').style.display = 'none';
+
+            const indicator = document.getElementById('turnIndicator');
+            indicator.textContent = '🔵 輪到 玩家 1';
+            indicator.className = 'turn-indicator player1-turn';
+
+            const p1Box = document.getElementById('player1Box');
+            const p2Box = document.getElementById('player2Box');
+            p1Box.classList.add('active-player');
+            p2Box.classList.remove('active-player');
+
+            document.getElementById('remainingPairs').textContent = '0';
+            document.getElementById('totalCards').textContent = '0';
+
+            switchToInputView();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadExample();
+            switchToInputView();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                const inputSection = document.getElementById('inputSection');
+                if (inputSection.style.display !== 'none') {
+                    e.preventDefault();
+                    startGame();
+                }
+            }
+        });
+
+        let resizeDebounce;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeDebounce);
+            resizeDebounce = setTimeout(() => {
+                if (gameState.cards.length > 0) {
+                    renderCards();
+                }
+            }, 300);
+        });
+
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                // 點擊背景不關閉，防止誤觸
+            }
+        });
+
+        console.log('🃏 詞語翻牌消消樂 - 雙人對戰版 (方陣布局 & 空格分隔)');
+        console.log('📝 輸入格式：每行「中文 英文」');
+    </script>
+</body>
+</html>
